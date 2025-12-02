@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-BET | Sports Betting</title>
+    
+    <!-- A-BET LOGO -->
+    <svg style="display: none;">
+        <symbol id="logo">
+            <svg width="120" height="40" viewBox="0 0 120 40">
+                <rect width="120" height="40" fill="#000000"/>
+                <text x="20" y="28" font-family="Arial" font-size="24" fill="#00FF00" font-weight="bold">A-BET</text>
+                <rect x="100" y="15" width="10" height="10" fill="#00FF00"/>
+            </svg>
+        </symbol>
+    </svg>
+    
+    <!-- STYLES -->
+    <style>
+        /* A-BET - Black & Green Theme */
+        :root {
+            --primary: #00ff00;        /* Bright Green */
+            --primary-dark: #00cc00;   /* Dark Green */
+            --secondary: #000000;      /* Black */
+            --background: #121212;     /* Dark Background */
+            --surface: #1e1e1e;        /* Card Background */
+            --text-primary: #ffffff;   /* White Text */
+            --text-secondary: #aaaaaa; /* Gray Text */
+            --success: #00ff00;        /* Success Green */
+            --warning: #ffcc00;        /* Warning Yellow */
+            --error: #ff3333;          /* Error Red */
+            
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md) var(--spacing-lg);
+            background-color: var(--secondary);
+            border-bottom: 2px solid var(--primary);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .logo svg {
+            height: 32px;
+            width: auto;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .balance {
+            background-color: var(--primary);
+            color: var(--secondary);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .login-btn, .register-btn {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .login-btn {
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--primary);
+        }
+
+        .register-btn {
+            background-color: var(--primary);
+            color: var(--secondary);
+        }
+
+        .login-btn:hover {
+            background-color: rgba(0, 255, 0, 0.1);
+        }
+
+        .register-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* Sports Navigation */
+        .sports-nav {
+            display: flex;
+            overflow-x: auto;
+            padding: var(--spacing-md) var(--spacing-lg);
+            background-color: var(--surface);
+            border-bottom: 1px solid #333;
+            gap: var(--spacing-md);
+            scrollbar-width: none;
+        }
+
+        .sports-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .sport-btn {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: none;
+            border-radius: var(--radius-md);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sport-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .sport-btn.active {
+            background-color: var(--primary);
+            color: var(--secondary);
+            font-weight: bold;
+        }
+
+        .match-count {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        /* Live Matches Section */
+        .live-section {
+            padding: var(--spacing-lg);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-lg);
+            font-size: 20px;
+        }
+
+        .live-indicator {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Match Cards */
+        .matches-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        @media (max-width: 768px) {
+            .matches-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .match-card {
+            background-color: var(--surface);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            border: 1px solid #333;
+            transition: transform 0.2s ease;
+        }
+
+        .match-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+            padding-bottom: var(--spacing-sm);
+            border-bottom: 1px solid #333;
+        }
+
+        .league-name {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .match-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: bold;
+        }
+
+        .teams {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .team {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-weight: bold;
+            flex: 1;
+        }
+
+        .team:last-child {
+            justify-content: flex-end;
+        }
+
+        .team-logo {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .vs {
+            color: var(--text-secondary);
+            font-size: 12px;
+            padding: 0 var(--spacing-sm);
+        }
+
+        .score {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: var(--spacing-md);
+            color: var(--primary);
+        }
+
+        /* Odds Buttons */
+        .odds-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-sm);
+        }
+
+        .odd-btn {
+            padding: var(--spacing-sm);
+            background-color: #2a2a2a;
+            color: var(--text-primary);
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: bold;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .odd-btn:hover {
+            background-color: #333;
+        }
+
+        .odd-btn.selected {
+            background-color: var(--primary);
+            color: var(--secondary);
+        }
+
+        /* Bet Slip */
+        .bet-slip {
+            position: fixed;
+            right: 0;
+            top: 80px;
+            width: 320px;
+            background-color: var(--surface);
+            border-left: 1px solid #333;
+            height: calc(100vh - 80px);
+            padding: var(--spacing-md);
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (max-width: 768px) {
+            .bet-slip {
+                position: fixed;
+                bottom: 0;
+                top: auto;
+                width: 100%;
+                height: 300px;
+                border-left: none;
+                border-top: 2px solid var(--primary);
+            }
+            
+            .matches-container {
+                margin-bottom: 300px;
+            }
+        }
+
+        .slip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+            padding-bottom: var(--spacing-sm);
+            border-bottom: 1px solid #333;
+        }
+
+        .bet-count {
+            background-color: var(--primary);
+            color: var(--secondary);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .slip-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .empty-slip {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: var(--spacing-xl) 0;
+        }
+
+        .bets-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .bet-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-sm);
+            background-color: #2a2a2a;
+            border-radius: var(--radius-sm);
+        }
+
+        .bet-info {
+            flex: 1;
+        }
+
+        .bet-match {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+
+        .bet-selection {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .remove-bet {
+            background: none;
+            border: none;
+            color: var(--error);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0 var(--spacing-sm);
+        }
+
+        .slip-summary {
+            margin-top: var(--spacing-md);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid #333;
+        }
+
+        .total-odds, .potential-win {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .slip-footer {
+            padding-top: var(--spacing-md);
+            border-top: 1px solid #333;
+        }
+
+        .stake-input {
+            width: 100%;
+            padding: var(--spacing-sm);
+            margin-bottom: var(--spacing-sm);
+            background-color: #2a2a2a;
+            border: 1px solid #333;
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .place-bet-btn {
+            width: 100%;
+            padding: var(--spacing-md);
+            background-color: var(--primary);
+            color: var(--secondary);
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .place-bet-btn:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+        }
+
+        .place-bet-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background-color: var(--surface);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 400px;
+            border: 2px solid var(--primary);
+        }
+
+        .modal-content h2 {
+            margin-bottom: var(--spacing-lg);
+            color: var(--primary);
+            text-align: center;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+            background-color: #2a2a2a;
+            border: 1px solid #333;
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .modal-content button[type="submit"] {
+            width: 100%;
+            padding: var(--spacing-md);
+            background-color: var(--primary);
+            color: var(--secondary);
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .modal-content .close-modal {
+            width: 100%;
+            padding: var(--spacing-md);
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid #333;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+        }
+
+        /* Animations */
+        @keyframes oddsChange {
+            0% { background-color: transparent; }
+            50% { background-color: rgba(0, 255, 0, 0.2); }
+            100% { background-color: transparent; }
+        }
+
+        .odds-updated {
+            animation: oddsChange 1s ease;
+        }
+
+        /* Loading */
+        .no-matches {
+            text-align: center;
+            padding: var(--spacing-xl);
+            grid-column: 1 / -1;
+        }
+
+        .spinner {
+            border: 3px solid rgba(0, 255, 0, 0.1);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin: var(--spacing-md) auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <svg>
+                <use href="#logo"></use>
+            </svg>
+            <span class="logo-text">A-BET</span>
+        </div>
+        <div class="user-actions">
+            <div class="balance">$0.00</div>
+            <button class="login-btn">Login</button>
+            <button class="register-btn">Register</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <!-- Sports Navigation -->
+        <nav class="sports-nav">
+            <button class="sport-btn active">All Sports</button>
+            <!-- Sports will be loaded by JavaScript -->
+        </nav>
+
+        <!-- Live Matches -->
+        <section class="live-section">
+            <h2 class="section-title">
+                <span class="live-indicator"></span>
+                Live Now
+            </h2>
+            
+            <div class="matches-container">
+                <!-- Match cards will be loaded here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Bet Slip -->
+    <aside class="bet-slip">
+        <div class="slip-header">
+            <h3>Bet Slip</h3>
+            <span class="bet-count">0</span>
+        </div>
+        <div class="slip-content">
+            <p class="empty-slip">No bets selected</p>
+        </div>
+        <div class="slip-footer">
+            <input type="number" class="stake-input" placeholder="Enter stake" min="1" value="10">
+            <button class="place-bet-btn">Place Bet</button>
+        </div>
+    </aside>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // A-BET - Main Application JavaScript
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+        });
+
+        function initApp() {
+            loadSports();
+            loadLiveMatches();
+            setupEventListeners();
+            initWebSocket();
+            updateBalance();
+        }
+
+        // Sports Data
+        const sports = [
+            { id: 1, name: 'Football', icon: '⚽', matches: 245 },
+            { id: 2, name: 'Basketball', icon: '🏀', matches: 128 },
+            { id: 3, name: 'Tennis', icon: '🎾', matches: 89 },
+            { id: 4, name: 'Hockey', icon: '🏒', matches: 56 },
+            { id: 5, name: 'E-sports', icon: '🎮', matches: 167 },
+            { id: 6, name: 'Cricket', icon: '🏏', matches: 42 },
+            { id: 7, name: 'Baseball', icon: '⚾', matches: 34 },
+            { id: 8, name: 'Rugby', icon: '🏉', matches: 28 }
+        ];
+
+        // Live Matches Data
+        let liveMatches = [
+            {
+                id: 1,
+                league: 'Premier League',
+                time: '65\'',
+                homeTeam: { name: 'Manchester City', logo: 'M' },
+                awayTeam: { name: 'Liverpool', logo: 'L' },
+                score: '2 - 1',
+                odds: [
+                    { type: '1', value: 1.85 },
+                    { type: 'X', value: 3.75 },
+                    { type: '2', value: 4.20 }
+                ]
+            },
+            {
+                id: 2,
+                league: 'NBA',
+                time: 'Q3 - 8:45',
+                homeTeam: { name: 'LA Lakers', logo: 'LAL' },
+                awayTeam: { name: 'Boston Celtics', logo: 'BOS' },
+                score: '85 - 78',
+                odds: [
+                    { type: '1', value: 1.65 },
+                    { type: '2', value: 2.25 }
+                ]
+            },
+            {
+                id: 3,
+                league: 'Champions League',
+                time: '25\'',
+                homeTeam: { name: 'Real Madrid', logo: 'RM' },
+                awayTeam: { name: 'Bayern Munich', logo: 'BAY' },
+                score: '0 - 0',
+                odds: [
+                    { type: '1', value: 2.10 },
+                    { type: 'X', value: 3.40 },
+                    { type: '2', value: 3.30 }
+                ]
+            },
+            {
+                id: 4,
+                league: 'NHL',
+                time: '40\'',
+                homeTeam: { name: 'Toronto Maple Leafs', logo: 'TOR' },
+                awayTeam: { name: 'Montreal Canadiens', logo: 'MTL' },
+                score: '3 - 2',
+                odds: [
+                    { type: '1', value: 1.45 },
+                    { type: '2', value: 2.75 }
+                ]
+            },
+            {
+                id: 5,
+                league: 'Tennis - ATP Finals',
+                time: 'Set 2 - 4:3',
+                homeTeam: { name: 'Novak Djokovic', logo: 'ND' },
+                awayTeam: { name: 'Carlos Alcaraz', logo: 'CA' },
+                score: '6-4, 4-3',
+                odds: [
+                    { type: '1', value: 1.80 },
+                    { type: '2', value: 2.05 }
+                ]
+            }
+        ];
+
+        // User's bet slip
+        let betSlip = [];
+
+        function loadSports() {
+            const sportsNav = document.querySelector('.sports-nav');
+            if (!sportsNav) return;
+            
+            // Clear existing buttons except first one
+            while (sportsNav.children.length > 1) {
+                sportsNav.removeChild(sportsNav.lastChild);
+            }
+            
+            // Add sport buttons
+            sports.forEach(sport => {
+                const button = document.createElement('button');
+                button.className = 'sport-btn';
+                button.innerHTML = `${sport.icon} ${sport.name} <span class="match-count">(${sport.matches})</span>`;
+                button.dataset.sportId = sport.id;
+                
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    document.querySelectorAll('.sport-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // Filter matches by sport
+                    filterMatchesBySport(sport.id);
+                });
+                
+                sportsNav.appendChild(button);
+            });
+        }
+
+        function loadLiveMatches() {
+            const matchesContainer = document.querySelector('.matches-container');
+            if (!matchesContainer) return;
+            
+            matchesContainer.innerHTML = '';
+            
+            liveMatches.forEach(match => {
+                const matchCard = createMatchCard(match);
+                matchesContainer.appendChild(matchCard);
+            });
+        }
+
+        function createMatchCard(match) {
+            const card = document.createElement('div');
+            card.className = 'match-card';
+            card.dataset.matchId = match.id;
+            
+            card.innerHTML = `
+                <div class="match-header">
+                    <span class="league-name">${match.league}</span>
+                    <span class="match-time">${match.time}</span>
+                </div>
+                
+                <div class="teams">
+                    <div class="team">
+                        <div class="team-logo">${match.homeTeam.logo}</div>
+                        <span class="team-name">${match.homeTeam.name}</span>
+                    </div>
+                    <div class="vs">VS</div>
+                    <div class="team">
+                        <span class="team-name">${match.awayTeam.name}</span>
+                        <div class="team-logo">${match.awayTeam.logo}</div>
+                    </div>
+                </div>
+                
+                <div class="score">${match.score}</div>
+                
+                <div class="odds-container">
+                    ${match.odds.map(odd => `
+                        <button class="odd-btn" data-type="${odd.type}" data-value="${odd.value}">
+                            ${odd.type} @ ${odd.value.toFixed(2)}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+            
+            // Add event listeners to odd buttons
+            const oddButtons = card.querySelectorAll('.odd-btn');
+            oddButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    handleOddSelection(match, this.dataset.type, parseFloat(this.dataset.value));
+                });
+            });
+            
+            return card;
+        }
+
+        function handleOddSelection(match, type, value) {
+            const bet = {
+                id: Date.now(),
+                matchId: match.id,
+                matchName: `${match.homeTeam.name} vs ${match.awayTeam.name}`,
+                selection: type,
+                odds: value,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Check if this exact bet is already in slip
+            const existingIndex = betSlip.findIndex(b => 
+                b.matchId === bet.matchId && b.selection === bet.selection
+            );
+            
+            if (existingIndex > -1) {
+                // Remove from slip
+                betSlip.splice(existingIndex, 1);
+            } else {
+                // Add to slip
+                betSlip.push(bet);
+            }
+            
+            // Update UI
+            updateBetSlip();
+            updateBetCount();
+            
+            // Visual feedback
+            const button = document.querySelector(`[data-match-id="${match.id}"] .odd-btn[data-type="${type}"]`);
+            if (button) {
+                button.classList.toggle('selected');
+            }
+        }
+
+        function updateBetSlip() {
+            const slipContent = document.querySelector('.slip-content');
+            if (!slipContent) return;
+            
+            if (betSlip.length === 0) {
+                slipContent.innerHTML = '<p class="empty-slip">No bets selected</p>';
+                return;
+            }
+            
+            let html = '<div class="bets-list">';
+            
+            let totalOdds = 1;
+            
+            betSlip.forEach(bet => {
+                totalOdds *= bet.odds;
+                
+                html += `
+                    <div class="bet-item" data-bet-id="${bet.id}">
+                        <div class="bet-info">
+                            <div class="bet-match">${bet.matchName}</div>
+                            <div class="bet-selection">${bet.selection} @ ${bet.odds.toFixed(2)}</div>
+                        </div>
+                        <button class="remove-bet" onclick="removeBet(${bet.id})">×</button>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            
+            // Add total odds
+            html += `
+                <div class="slip-summary">
+                    <div class="total-odds">
+                        Total Odds: <strong>${totalOdds.toFixed(2)}</strong>
+                    </div>
+                    <div class="potential-win">
+                        Potential Win: <strong>$<span id="potentialWin">0.00</span></strong>
+                    </div>
+                </div>
+            `;
+            
+            slipContent.innerHTML = html;
+            
+            // Update potential win when stake changes
+            const stakeInput = document.querySelector('.stake-input');
+            if (stakeInput) {
+                updatePotentialWin();
+                stakeInput.addEventListener('input', updatePotentialWin);
+            }
+        }
+
+        function updatePotentialWin() {
+            const stakeInput = document.querySelector('.stake-input');
+            const potentialWinSpan = document.getElementById('potentialWin');
+            
+            if (!stakeInput || !potentialWinSpan) return;
+            
+            const stake = parseFloat(stakeInput.value) || 0;
+            let totalOdds = 1;
+            
+            betSlip.forEach(bet => {
+                totalOdds *= bet.odds;
+            });
+            
+            const potentialWin = stake * totalOdds;
+            potentialWinSpan.textContent = potentialWin.toFixed(2);
+        }
+
+        function updateBetCount() {
+            const betCountElement = document.querySelector('.bet-count');
+            if (betCountElement) {
+                betCountElement.textContent = betSlip.length;
+            }
+        }
+
+        window.removeBet = function(betId) {
+            betSlip = betSlip.filter(bet => bet.id !== betId);
+            
+            // Update UI
+            updateBetSlip();
+            updateBetCount();
+            
+            // Remove selected class from odd button
+            const betToRemove = betSlip.find(b => b.id === betId);
+            if (!betToRemove) {
+                const removedBet = betSlip.find(b => b.id === betId);
+                if (removedBet) {
+                    const button = document.querySelector(
+                        `[data-match-id="${removedBet.matchId}"] .odd-btn[data-type="${removedBet.selection}"]`
+                    );
+                    if (button) {
+                        button.classList.remove('selected');
+                    }
+                }
+            }
+        }
+
+        function setupEventListeners() {
+            // Login button
+            const loginBtn = document.querySelector('.login-btn');
+            if (loginBtn) {
+                loginBtn.addEventListener('click', showLoginModal);
+            }
+            
+            // Register button
+            const registerBtn = document.querySelector('.register-btn');
+            if (registerBtn) {
+                registerBtn.addEventListener('click', showRegisterModal);
+            }
+            
+            // Place bet button
+            const placeBetBtn = document.querySelector('.place-bet-btn');
+            if (placeBetBtn) {
+                placeBetBtn.addEventListener('click', placeBet);
+            }
+            
+            // All sports button
+            const allSportsBtn = document.querySelector('.sport-btn');
+            if (allSportsBtn && allSportsBtn.textContent.includes('All Sports')) {
+                allSportsBtn.addEventListener('click', function() {
+                    loadLiveMatches();
+                });
+            }
+        }
+
+        function showLoginModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h2>Login to A-BET</h2>
+                    <form id="loginForm">
+                        <input type="text" placeholder="Username or Email" required>
+                        <input type="password" placeholder="Password" required>
+                        <button type="submit">Login</button>
+                        <button type="button" class="close-modal">Cancel</button>
+                    </form>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Close modal when clicking outside
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            });
+            
+            // Close button
+            const closeBtn = modal.querySelector('.close-modal');
+            closeBtn.addEventListener('click', function() {
+                document.body.removeChild(modal);
+            });
+            
+            // Form submission
+            const form = modal.querySelector('#loginForm');
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                // Simulate login
+                alert('Login successful!');
+                document.body.removeChild(modal);
+                updateBalance(1000); // Demo balance
+            });
+        }
+
+        function showRegisterModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h2>Join A-BET</h2>
+                    <form id="registerForm">
+                        <input type="text" placeholder="Username" required>
+                        <input type="email" placeholder="Email" required>
+                        <input type="password" placeholder="Password" required>
+                        <input type="password" placeholder="Confirm Password" required>
+                        <button type="submit">Create Account</button>
+                        <button type="button" class="close-modal">Cancel</button>
+                    </form>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            });
+            
+            const closeBtn = modal.querySelector('.close-modal');
+            closeBtn.addEventListener('click', function() {
+                document.body.removeChild(modal);
+            });
+            
+            const form = modal.querySelector('#registerForm');
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Account created successfully! Please login.');
+                document.body.removeChild(modal);
+                showLoginModal();
+            });
+        }
+
+        function placeBet() {
+            const stakeInput = document.querySelector('.stake-input');
+            const stake = parseFloat(stakeInput.value);
+            
+            if (betSlip.length === 0) {
+                alert('Please select at least one bet!');
+                return;
+            }
+            
+            if (!stake || stake <= 0) {
+                alert('Please enter a valid stake amount!');
+                return;
+            }
+            
+            // Simulate bet placement
+            const betDetails = betSlip.map(bet => 
+                `${bet.matchName} - ${bet.selection} @ ${bet.odds.toFixed(2)}`
+            ).join('\n');
+            
+            const totalOdds = betSlip.reduce((acc, bet) => acc * bet.odds, 1);
+            const potentialWin = stake * totalOdds;
+            
+            const confirmBet = confirm(
+                `Confirm Bet:\n\n${betDetails}\n\nStake: $${stake.toFixed(2)}\nTotal Odds: ${totalOdds.toFixed(2)}\nPotential Win: $${potentialWin.toFixed(2)}\n\nPlace bet?`
+            );
+            
+            if (confirmBet) {
+                // In a real app, this would be an API call
+                console.log('Bet placed:', { betSlip, stake, totalOdds, potentialWin });
+                
+                // Clear bet slip
+                betSlip = [];
+                updateBetSlip();
+                updateBetCount();
+                
+                // Reset odd buttons selection
+                document.querySelectorAll('.odd-btn.selected').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                
+                // Clear stake input
+                stakeInput.value = '10';
+                
+                alert('Bet placed successfully! Good luck!');
+            }
+        }
+
+        function updateBalance(amount = 0) {
+            const balanceElement = document.querySelector('.balance');
+            if (balanceElement) {
+                if (amount > 0) {
+                    balanceElement.textContent = `$${amount.toFixed(2)}`;
+                }
+            }
+        }
+
+        function filterMatchesBySport(sportId) {
+            const matchesContainer = document.querySelector('.matches-container');
+            matchesContainer.innerHTML = `
+                <div class="no-matches">
+                    <p>Loading matches for selected sport...</p>
+                    <div class="spinner"></div>
+                </div>
+            `;
+            
+            // Simulate API delay and show filtered matches
+            setTimeout(() => {
+                // For demo, show different matches based on sport
+                let filteredMatches = [];
+                
+                switch(sportId) {
+                    case '1': // Football
+                        filteredMatches = liveMatches.filter(m => 
+                            m.league.includes('Premier') || m.league.includes('Champions')
+                        );
+                        break;
+                    case '2': // Basketball
+                        filteredMatches = liveMatches.filter(m => m.league.includes('NBA'));
+                        break;
+                    case '3': // Tennis
+                        filteredMatches = liveMatches.filter(m => m.league.includes('Tennis'));
+                        break;
+                    case '4': // Hockey
+                        filteredMatches = liveMatches.filter(m => m.league.includes('NHL'));
+                        break;
+                    case '5': // E-sports
+                        filteredMatches = [{
+                            id: 6,
+                            league: 'CS:GO Major',
+                            time: 'Map 2 - 12:5',
+                            homeTeam: { name: 'NAVI', logo: 'NV' },
+                            awayTeam: { name: 'FaZe Clan', logo: 'FZ' },
+                            score: '1-0',
+                            odds: [
+                                { type: '1', value: 1.75 },
+                                { type: '2', value: 2.10 }
+                            ]
+                        }];
+                        break;
+                    default:
+                        filteredMatches = liveMatches;
+                }
+                
+                matchesContainer.innerHTML = '';
+                filteredMatches.forEach(match => {
+                    const matchCard = createMatchCard(match);
+                    matchesContainer.appendChild(matchCard);
+                });
+                
+                if (filteredMatches.length === 0) {
+                    matchesContainer.innerHTML = '<p class="empty-slip">No matches available for this sport</p>';
+                }
+            }, 1000);
+        }
+
+        function initWebSocket() {
+            // Simulate live updates
+            setInterval(() => {
+                updateOddsRandomly();
+            }, 5000); // Update every 5 seconds
+        }
+
+        function updateOddsRandomly() {
+            const oddButtons = document.querySelectorAll('.odd-btn');
+            
+            oddButtons.forEach(button => {
+                if (!button.classList.contains('selected')) {
+                    // Small random adjustment (±0.05)
+                    const currentValue = parseFloat(button.dataset.value);
+                    const change = (Math.random() - 0.5) * 0.1; // ±0.05
+                    const newValue = Math.max(1.01, currentValue + change);
+                    
+                    // Update button
+                    button.dataset.value = newValue.toFixed(2);
+                    button.textContent = `${button.dataset.type} @ ${newValue.toFixed(2)}`;
+                    
+                    // Visual feedback
+                    button.classList.add('odds-updated');
+                    setTimeout(() => {
+                        button.classList.remove('odds-updated');
+                    }, 1000);
+                }
+            });
+        }
+    </script>
+</
